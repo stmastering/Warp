@@ -86,11 +86,23 @@ void ImageCanvas::mousePressEvent(QMouseEvent* event)
         const QPointF point = imagePointAt(event->position().toPoint());
         if (point.x() >= 0.0) {
             m_anchor = point;
+            m_dragStart = point;
             emit anchorPlaced(point);
             update();
         }
     }
     QWidget::mousePressEvent(event);
+}
+
+void ImageCanvas::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton && m_dragStart.x() >= 0.0) {
+        const QPointF end = imagePointAt(event->position().toPoint());
+        if (end.x() >= 0.0 && QLineF(m_dragStart, end).length() > 2.0)
+            emit brushStroke(m_dragStart, end);
+        m_dragStart = {-1.0, -1.0};
+    }
+    QWidget::mouseReleaseEvent(event);
 }
 
 void ImageCanvas::resizeEvent(QResizeEvent* event)
