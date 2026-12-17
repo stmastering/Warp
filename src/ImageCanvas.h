@@ -15,14 +15,17 @@ public:
 
 signals:
     void anchorPlaced(const QPointF& imagePoint);
+    void brushStroke(const QPointF& start, const QPointF& end);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
     void mousePressEvent(QMouseEvent* event) override;
+    void mouseReleaseEvent(QMouseEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
 
 private:
     QImage m_image;
     QPointF m_anchor{-1.0, -1.0};
     qreal m_scale{1.0};
+    QPointF m_dragStart{-1.0, -1.0};
 };
