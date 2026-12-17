@@ -20,20 +20,6 @@
 #include <QToolButton>
 #include <algorithm>
 
-namespace {
-QString regionName(WarpRegion region)
-{
-    switch (region) {
-    case WarpRegion::Face: return "Face width";
-    case WarpRegion::Shoulders: return "Shoulders";
-    case WarpRegion::Waist: return "Waist";
-    case WarpRegion::Hips: return "Hips";
-    case WarpRegion::Manual: return "Manual";
-    }
-    return "Region";
-}
-}
-
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
 {
     buildUi();
@@ -251,6 +237,8 @@ void MainWindow::exportImage()
     for (auto& op : fullSize) {
         op.center.setX(op.center.x() * sx);
         op.center.setY(op.center.y() * sy);
+        op.displacement.setX(op.displacement.x() * sx);
+        op.displacement.setY(op.displacement.y() * sy);
         op.radius *= (sx + sy) * 0.5;
     }
     const QImage result = WarpEngine::render(m_source, fullSize);
