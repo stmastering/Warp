@@ -93,7 +93,14 @@ QImage WarpEngine::render(const QImage& input,
             // Compose maps in reverse order so the final sampling coordinate
             // is always evaluated against the original source image.
             for (auto it = operations.rbegin(); it != operations.rend(); ++it) {
-                if (it->enabled && std::abs(it->horizontalAmount) > 1e-5)
+                if (!it->enabled)
+                    continue;
+
+                const bool hasEffect = it->mode == WarpMode::Push
+                    ? (std::abs(it->displacement.x()) > 1e-5 ||
+                       std::abs(it->displacement.y()) > 1e-5)
+                    : std::abs(it->horizontalAmount) > 1e-5;
+                if (hasEffect)
                     sample = inverseMap(sample, *it);
             }
             dst[x] = sampleBilinear(source, sample.x(), sample.y());
