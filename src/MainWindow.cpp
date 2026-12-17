@@ -82,12 +82,13 @@ void MainWindow::buildUi()
     m_region->addItem("Shoulders", static_cast<int>(WarpRegion::Shoulders));
     m_region->addItem("Waist", static_cast<int>(WarpRegion::Waist));
     m_region->addItem("Hips", static_cast<int>(WarpRegion::Hips));
+    m_region->addItem("Manual push brush", static_cast<int>(WarpRegion::Manual));
     side->addWidget(new QLabel("Anatomical area", sidebar));
     side->addWidget(m_region);
     connect(m_region, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &MainWindow::selectRegion);
 
-    auto* anchorHint = new QLabel("Click the center of the selected area in the image to position its influence.", sidebar);
+    auto* anchorHint = new QLabel("Click the center of a body area, then adjust Width. In Manual push brush mode, drag directly across the image.", sidebar);
     anchorHint->setObjectName("hint");
     anchorHint->setWordWrap(true);
     side->addWidget(anchorHint);
@@ -178,6 +179,7 @@ void MainWindow::buildUi()
     m_canvas = new ImageCanvas(workspace);
     work->addWidget(m_canvas, 1);
     connect(m_canvas, &ImageCanvas::anchorPlaced, this, &MainWindow::setAnchor);
+    connect(m_canvas, &ImageCanvas::brushStroke, this, &MainWindow::addManualStroke);
     layout->addWidget(sidebar);
     layout->addWidget(workspace, 1);
     setCentralWidget(root);
@@ -228,7 +230,7 @@ void MainWindow::openImage()
 
     m_source = loaded.convertToFormat(QImage::Format_ARGB32);
     m_operations.clear();
-    m_anchor = suggestedAnchor(m_activeRegion);
+    m_anchor = {-1.0, -1.0};
     updatePreview();
     m_status->setText(QString("%1 × %2").arg(m_source.width()).arg(m_source.height()));
 }
@@ -273,13 +275,15 @@ void MainWindow::updatePreview()
     if (m_anchor.x() < 0.0 || m_anchor.y() < 0.0)
         m_anchor = suggestedAnchor(m_activeRegion);
 
-    auto op = currentOperation();
-    auto it = std::find_if(m_operations.begin(), m_operations.end(),
-        [this](const WarpOperation& item) { return item.region == m_activeRegion; });
-    if (it == m_operations.end())
-        m_operations.push_back(op);
-    else
-        *it = op;
+    if (m_activeRegion != WarpRegion::Manual) {
+        auto op = currentOperation();
+        auto it = std::find_if(m_operations.begin(), m_operations.end(),
+            [this](const WarpOperation& item) { return item.region == m_activeRegion; });
+        if (it == m_operations.end())
+            m_operations.push_back(op);
+        else
+            *it = op;
+    }
 
     m_canvas->setImage(WarpEngine::render(m_preview, m_operations));
     m_canvas->setActiveAnchor(m_anchor);
@@ -317,8 +321,10 @@ void MainWindow::selectRegion(int index)
 {
     m_activeRegion = static_cast<WarpRegion>(m_region->itemData(index).toInt());
     auto it = std::find_if(m_operations.begin(), m_operations.end(),
-        [this](const WarpOperation& item) { return item.region == m_activeRegion; });
-    if (it != m_operations.end()) {
+        [this](const WarpOperation& item) { return item.region == m_activeRegion && item.mode == WarpMode::Width; });
+    if (m_activeRegion == WarpRegion::Manual) {
+        m_anchor = {-1.0, -1.0};
+    } else if (it != m_operations.end()) {
         m_anchor = it->center;
         QSignalBlocker blocker(m_strength);
         m_strength->setValue(qRound(-it->horizontalAmount * 100.0));
@@ -338,10 +344,27 @@ void MainWindow::setAnchor(const QPointF& point)
     updatePreview();
 }
 
+void MainWindow::addManualStroke(const QPointF& start, const QPointF& end)
+{
+    if (m_source.isNull() || m_activeRegion != WarpRegion::Manual)
+        return;
+    WarpOperation stroke;
+    stroke.mode = WarpMode::Push;
+    stroke.region = WarpRegion::Manual;
+    stroke.center = start;
+    stroke.displacement = end - start;
+    stroke.radius = m_radius->value();
+    stroke.feather = 0.78;
+    stroke.enabled = true;
+    m_operations.push_back(stroke);
+    m_anchor = start;
+    updatePreview();
+}
+
 void MainWindow::resetEdits()
 {
     m_operations.clear();
     m_strength->setValue(0);
-    m_anchor = suggestedAnchor(m_activeRegion);
+    m_anchor = m_activeRegion == WarpRegion::Manual ? QPointF(-1.0, -1.0) : suggestedAnchor(m_activeRegion);
     updatePreview();
 }
