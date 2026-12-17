@@ -123,8 +123,9 @@ void MainWindow::buildUi()
     m_radius->setRange(40, 900);
     m_radius->setValue(220);
     side->addWidget(m_radius);
-    connect(m_radius, &QSlider::valueChanged, this, [radiusValue](int value) {
+    connect(m_radius, &QSlider::valueChanged, this, [this, radiusValue](int value) {
         radiusValue->setText(QString::number(value) + " px");
+        updatePreview();
     });
     connect(m_strength, &QSlider::valueChanged, this, [this](int value) {
         m_strengthValue->setText((value > 0 ? "+" : "") + QString::number(value) + "%");
@@ -269,6 +270,8 @@ void MainWindow::updatePreview()
     if (std::max(m_source.width(), m_source.height()) > maxPreviewSide)
         m_preview = m_source.scaled(maxPreviewSide, maxPreviewSide,
                                     Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    if (m_anchor.x() < 0.0 || m_anchor.y() < 0.0)
+        m_anchor = suggestedAnchor(m_activeRegion);
 
     auto op = currentOperation();
     auto it = std::find_if(m_operations.begin(), m_operations.end(),
