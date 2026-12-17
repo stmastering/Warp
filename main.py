@@ -232,6 +232,8 @@ class MainWindow(QMainWindow):
         self.anchor = None if self.active == "Manual" else self._suggested_anchor(self.active)
         if self.active != "Manual":
             saved = self.region_ops.get(self.active)
+            if saved:
+                self.anchor = saved.center
             self.strength.blockSignals(True)
             self.radius.blockSignals(True)
             self.strength.setValue(round(-(saved.strength * 100)) if saved else 0)
