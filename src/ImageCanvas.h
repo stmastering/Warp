@@ -1,6 +1,8 @@
 #pragma once
 
 #include <QImage>
+#include <QPointF>
+#include <QRectF>
 #include <QWidget>
 
 class ImageCanvas final : public QWidget {
