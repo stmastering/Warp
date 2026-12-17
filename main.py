@@ -214,6 +214,7 @@ class MainWindow(QMainWindow):
         try:
             self.source = ImageOps.exif_transpose(Image.open(path)).convert("RGB")
             self.operations.clear()
+            self.region_ops.clear()
             self.anchor = self._suggested_anchor(self.active)
             self.status.setText(f"{self.source.width} × {self.source.height}")
             self.update_preview()
@@ -251,18 +252,16 @@ class MainWindow(QMainWindow):
         else:
             self.preview = self.source
         sx, sy = self.preview.width / self.source.width, self.preview.height / self.source.height
-        ops = list(self.operations)
         if self.active != "Manual" and self.anchor:
-            center = (self.anchor[0] * sx, self.anchor[1] * sy)
-            ops = [o for o in ops if o.region != self.active]
-            ops.append(WarpOperation("width", center,
-                (0, 0), self.radius.value() * (sx + sy) / 2,
-                -self.strength.value() / 100, self.active))
-        else:
-            ops = [o for o in ops if o.region == "Manual"]
-            ops = [WarpOperation(o.mode, (o.center[0]*sx,o.center[1]*sy),
-                (o.displacement[0]*sx,o.displacement[1]*sy),o.radius*(sx+sy)/2,
-                o.strength,o.region) for o in ops]
+            self.region_ops[self.active] = WarpOperation(
+                "width", self.anchor, (0, 0), self.radius.value(),
+                -self.strength.value() / 100, self.active)
+        all_ops = list(self.operations) + list(self.region_ops.values())
+        ops = [WarpOperation(
+            o.mode, (o.center[0] * sx, o.center[1] * sy),
+            (o.displacement[0] * sx, o.displacement[1] * sy),
+            o.radius * (sx + sy) / 2, o.strength, o.region
+        ) for o in all_ops]
         result = render_warp(self.preview, ops)
         self.canvas.source_size = result.size
         self.canvas.show_image(result)
@@ -275,15 +274,16 @@ class MainWindow(QMainWindow):
         if not path:
             return
         sx, sy = self.source.width / self.preview.width, self.source.height / self.preview.height
-        ops = []
-        for o in self.operations:
-            ops.append(WarpOperation(o.mode, (o.center[0]*sx,o.center[1]*sy),
-                (o.displacement[0]*sx,o.displacement[1]*sy),o.radius*(sx+sy)/2,
-                o.strength,o.region))
         if self.active != "Manual" and self.anchor:
-            ops = [o for o in ops if o.region != self.active]
-            ops.append(WarpOperation("width", self.anchor, (0,0), self.radius.value(),
-                -self.strength.value()/100, self.active))
+            self.region_ops[self.active] = WarpOperation(
+                "width", self.anchor, (0, 0), self.radius.value(),
+                -self.strength.value() / 100, self.active)
+        all_ops = list(self.operations) + list(self.region_ops.values())
+        ops = [WarpOperation(
+            o.mode, (o.center[0] * sx, o.center[1] * sy),
+            (o.displacement[0] * sx, o.displacement[1] * sy),
+            o.radius * (sx + sy) / 2, o.strength, o.region
+        ) for o in all_ops]
         try:
             render_warp(self.source, ops).save(path)
             self.status.setText("Exported  " + Path(path).name)
@@ -292,6 +292,7 @@ class MainWindow(QMainWindow):
 
     def reset_edits(self):
         self.operations.clear()
+        self.region_ops.clear()
         self.strength.setValue(0)
         self.anchor = self._suggested_anchor(self.active)
         self.update_preview()
