@@ -62,8 +62,12 @@ QPointF WarpEngine::inverseMap(const QPointF& destination,
     const double distance = std::hypot(dx, dy);
     const double influence = smoothFalloff(distance, operation.radius, operation.feather);
 
-    // Positive amount is the inverse-map displacement used by the renderer;
-    // the UI negates the intuitive width slider so positive UI values widen.
+    if (operation.mode == WarpMode::Push) {
+        return {destination.x() - operation.displacement.x() * influence,
+                destination.y() - operation.displacement.y() * influence};
+    }
+
+    // The UI negates the intuitive width slider so positive UI values widen.
     // Vertical influence is deliberately softer to avoid a pinched look.
     const double strength = std::clamp(operation.horizontalAmount, -0.75, 0.75);
     const double scale = 1.0 + strength * influence;
