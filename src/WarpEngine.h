@@ -14,7 +14,11 @@ enum class WarpRegion {
     Manual
 };
 
+enum class WarpMode { Width, Push };
+
 struct WarpOperation {
+    WarpMode mode{WarpMode::Width};
+    QPointF displacement; // Used by Push strokes; source-image pixel delta.
     WarpRegion region{WarpRegion::Manual};
     QPointF center;          // Pixel coordinates in the source image.
     double horizontalAmount{0.0}; // -1.0 narrows, +1.0 widens.
