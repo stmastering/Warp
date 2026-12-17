@@ -1,0 +1,28 @@
+#pragma once
+
+#include <QImage>
+#include <QWidget>
+
+class ImageCanvas final : public QWidget {
+    Q_OBJECT
+public:
+    explicit ImageCanvas(QWidget* parent = nullptr);
+
+    void setImage(const QImage& image);
+    void setActiveAnchor(const QPointF& anchor);
+    QPointF imagePointAt(const QPoint& widgetPoint) const;
+    QRectF imageTargetRect() const;
+
+signals:
+    void anchorPlaced(const QPointF& imagePoint);
+
+protected:
+    void paintEvent(QPaintEvent* event) override;
+    void mousePressEvent(QMouseEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+
+private:
+    QImage m_image;
+    QPointF m_anchor{-1.0, -1.0};
+    qreal m_scale{1.0};
+};
