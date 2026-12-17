@@ -80,10 +80,10 @@ impl AutoportraitApp {
         self.dirty=false;
     }
     fn export(&mut self) {
-        let Some(src)=self.source.as_ref() else { self.status="Open an image first".into(); return };
+        let Some(src)=self.source.clone() else { self.status="Open an image first".into(); return };
         let default_name=self.path.as_ref().and_then(|p|p.file_stem()).and_then(|s|s.to_str()).map(|s|format!("{s}-edited.png")).unwrap_or("autoportrait-edited.png".into());
         if let Some(path)=rfd::FileDialog::new().set_file_name(default_name).add_filter("PNG",&["png"]).add_filter("JPEG",&["jpg","jpeg"]).add_filter("TIFF",&["tif","tiff"]).save_file() {
-            let result=render_warp(src,&self.operations());
+            let result=render_warp(&src,&self.operations());
             let format=match path.extension().and_then(|e|e.to_str()).unwrap_or("png").to_ascii_lowercase().as_str() {
                 "jpg"|"jpeg"=>ImageFormat::Jpeg,"tif"|"tiff"=>ImageFormat::Tiff,_=>ImageFormat::Png
             };
