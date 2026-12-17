@@ -1,8 +1,8 @@
-name: Windows build and tests
+name: Rust Windows build and tests
 
 on:
   push:
-    branches: [main, "work/**"]
+    branches: [main, "work/**", "rust-rewrite"]
   pull_request:
   workflow_dispatch:
 
@@ -11,22 +11,24 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-          cache: pip
-      - name: Install dependencies
-        run: python -m pip install -r requirements-dev.txt
-      - name: Unit tests
-        run: python -m unittest discover -s tests -v
-      - name: Build Windows executable
-        run: pyinstaller --noconfirm --clean --windowed --name AutoportraitWarp --collect-all PySide6 main.py
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+      - name: Test
+        run: cargo test --release
+      - name: Build standalone Windows executable
+        run: cargo build --release
       - name: Package
-        run: Compress-Archive -Path dist/AutoportraitWarp -DestinationPath AutoportraitWarp-Windows.zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item target/release/AutoportraitWarp.exe package/
+          Copy-Item README.md package/README.txt
+          Compress-Archive -Path package/* -DestinationPath AutoportraitWarp-Windows-x64.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: AutoportraitWarp-Windows
-          path: AutoportraitWarp-Windows.zip
+          name: AutoportraitWarp-Windows-x64
+          path: AutoportraitWarp-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
