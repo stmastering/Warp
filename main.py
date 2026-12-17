@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
         self.resize(1280, 820)
         self.source = None
         self.preview = None
-        self.operations: list[WarpOperation] = []
+        self.operations: list[WarpOperation] = []\n        self.region_ops: dict[str, WarpOperation] = {}
         self.anchor = None
         self.active = "Face"
         self.canvas = Canvas()
