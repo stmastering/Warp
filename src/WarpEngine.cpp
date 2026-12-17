@@ -40,9 +40,6 @@ QRgb sampleBilinear(const QImage& image, double x, double y)
     const QColor c01 = QColor::fromRgba(image.pixel(x0, y1));
     const QColor c11 = QColor::fromRgba(image.pixel(x1, y1));
 
-    auto channel = [&](int QColor::*unused) { Q_UNUSED(unused); return 0; };
-    Q_UNUSED(channel);
-
     const auto mix = [fx, fy](int a, int b, int c, int d) {
         const double top = a * (1.0 - fx) + b * fx;
         const double bottom = c * (1.0 - fx) + d * fx;
@@ -65,8 +62,8 @@ QPointF WarpEngine::inverseMap(const QPointF& destination,
     const double distance = std::hypot(dx, dy);
     const double influence = smoothFalloff(distance, operation.radius, operation.feather);
 
-    // Inverse mapping: positive amount widens the target by sampling farther
-    // from the center; negative amount narrows it by sampling closer in.
+    // Positive amount is the inverse-map displacement used by the renderer;
+    // the UI negates the intuitive width slider so positive UI values widen.
     // Vertical influence is deliberately softer to avoid a pinched look.
     const double strength = std::clamp(operation.horizontalAmount, -0.75, 0.75);
     const double scale = 1.0 + strength * influence;
