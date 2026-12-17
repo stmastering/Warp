@@ -8,6 +8,7 @@ Cross-platform desktop application for non-destructive portrait/body reshaping.
 - CPU inverse-mapping warp engine (source image remains immutable).
 - Localized width controls for face, shoulders, waist and hips.
 - Manual placement of each region by clicking the preview.
+- Manual push brush by click-dragging in Manual push brush mode.
 - Strength and influence-radius controls, reset and export.
 - No cloud processing and no generative image reconstruction.
 
