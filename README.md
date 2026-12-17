@@ -1,49 +1,32 @@
-# AUTOPORTRAIT WARP — Windows
+# AUTOPORTRAIT WARP — Rust / Windows
 
-A local Windows desktop image-warping editor built with Python, PySide6, Pillow and NumPy.
+Native Rust desktop photo editor. Offline processing; no Python, server, or runtime installation required.
 
-## Current functionality
+## Features
 - Dark desktop interface.
-- Open JPEG, PNG, TIFF, BMP and WebP images.
-- Local width reshape controls for face, shoulders, waist and hips.
-- Independent saved adjustments for each anatomical region.
+- Open PNG, JPEG, TIFF, BMP, GIF and WebP images.
+- Independent width reshaping controls for face, shoulders, waist and hips.
+- Click the photo to set each region's center.
 - Manual push brush (click and drag).
 - Non-destructive preview and full-resolution export.
-- No cloud processing.
+- Bilinear inverse-mapping renderer; no cloud processing.
 
-**Important:** automatic AI anatomy detection and background/person segmentation are not implemented yet. Initial region positions are editable starting points, not detections. Manual warp can affect nearby background pixels.
+**Limitations:** anatomical centers are suggested image-relative starting points, not AI detections. Person segmentation/background protection is not implemented, so nearby background pixels may move too. AI landmarks and segmentation remain future work.
 
-## Build a Windows executable
+## Download a standalone Windows build
+Open the latest successful GitHub Actions run and download the `AutoportraitWarp-Windows-x64` artifact. The ZIP contains `AutoportraitWarp.exe`; it does not require Python or Rust on the target PC.
 
-Recommended: Windows 10/11 x64 and Python 3.11.
-
-1. Install Python 3.11 (enable the Python launcher).
-2. Run `build_windows.bat`.
-3. The script installs dependencies, runs unit tests and builds the application with PyInstaller.
-4. Executable: `dist\AutoportraitWarp\AutoportraitWarp.exe`.
-
-The PyInstaller output is a self-contained application folder; distribute the entire folder, not only the EXE.
-
-## Developer commands
-
+## Build locally (Windows 10/11 x64)
+Install the Rust stable toolchain, then run:
 ```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m unittest discover -s tests -v
-pyinstaller --noconfirm --clean --windowed --name AutoportraitWarp --collect-all PySide6 main.py
+cargo test --release
+cargo build --release
 ```
+Executable: `target\release\AutoportraitWarp.exe`.
 
 ## Architecture
-- `main.py`: PySide6 user interface, image workflow and export.
-- `warp_engine.py`: NumPy inverse-mapping renderer with bilinear sampling.
-- `tests/`: automated regression tests.
-- `.github/workflows/build.yml`: Windows CI, tests, EXE packaging and ZIP artifact.
+- `src/main.rs`: egui desktop UI, file dialogs, preview and export workflow.
+- `src/warp.rs`: native Rust inverse-mapping renderer and bilinear sampling.
+- `.github/workflows/build.yml`: Windows tests, release build and ZIP artifact.
 
-## Planned
-1. Lightweight face landmarks and automatic face-width anchor.
-2. Lightweight pose landmarks for shoulder and hip anchors.
-3. Torso/person segmentation and background protection.
-4. Performance profiling and optimized processing for large images.
-
-Model files will only be bundled after runtime compatibility and redistribution licenses are validated.
+Release profile uses size optimization, LTO, one codegen unit and symbol stripping.
