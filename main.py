@@ -230,6 +230,16 @@ class MainWindow(QMainWindow):
     def select_region(self, text):
         self.active = "Manual" if text.startswith("Manual") else text
         self.anchor = None if self.active == "Manual" else self._suggested_anchor(self.active)
+        if self.active != "Manual":
+            saved = self.region_ops.get(self.active)
+            self.strength.blockSignals(True)
+            self.radius.blockSignals(True)
+            self.strength.setValue(round(-(saved.strength * 100)) if saved else 0)
+            self.radius.setValue(round(saved.radius) if saved else 220)
+            self.strength.blockSignals(False)
+            self.radius.blockSignals(False)
+            self.strength_label.setText(f"Width  ·  {self.strength.value():+d}%")
+            self.radius_label.setText(f"Influence radius  ·  {self.radius.value()} px")
         self.update_preview()
 
     def set_anchor(self, point):
