@@ -23,6 +23,7 @@ private slots:
     void updatePreview();
     void selectRegion(int index);
     void setAnchor(const QPointF& point);
+    void addManualStroke(const QPointF& start, const QPointF& end);
     void resetEdits();
 
 private:
