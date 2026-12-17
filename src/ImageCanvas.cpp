@@ -1,6 +1,7 @@
 #include "ImageCanvas.h"
 
 #include <QMouseEvent>
+#include <QLineF>
 #include <QPainter>
 #include <QPaintEvent>
 
@@ -60,7 +61,7 @@ void ImageCanvas::paintEvent(QPaintEvent*)
     if (m_image.isNull()) {
         painter.setPen(QColor("#87909e"));
         painter.drawText(rect(), Qt::AlignCenter,
-                         "AUTOPORTRAIT WARP\n\nDrop an image here or choose Open Image");
+                         "AUTOPORTRAIT WARP\n\nChoose Open Image");
         return;
     }
 
